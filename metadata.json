@@ -1,0 +1,6 @@
+{
+  "name": "ZARA",
+  "description": "ZARA online storefront featuring Woman, Man, Kids, and Home editorial collections, studio tailoring, search, and shopping bag.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
