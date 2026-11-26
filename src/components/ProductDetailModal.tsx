@@ -3,6 +3,7 @@ import { Bookmark, ChevronDown, MapPin, Ruler, X } from 'lucide-react';
 import type { Product } from '../data/catalog';
 import { formatCurrency } from '../utils/storeLogic';
 import { SafeImage } from './SafeImage';
+import { SizeGuideModal } from './SizeGuideModal';
 
 interface ProductDetailModalProps {
   product: Product | null;
@@ -41,11 +42,11 @@ export function ProductDetailModal({
   useEffect(() => {
     if (!product) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !showSizeGuide) onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [product, onClose]);
+  }, [product, showSizeGuide, onClose]);
 
   if (!product) return null;
 
@@ -190,7 +191,8 @@ export function ProductDetailModal({
                 <span className="text-neutral-500">Select Size</span>
                 <button
                   type="button"
-                  onClick={() => setShowSizeGuide((prev) => !prev)}
+                  onClick={() => setShowSizeGuide(true)}
+                  aria-haspopup="dialog"
                   className="inline-flex items-center gap-1 text-neutral-700 underline underline-offset-4 hover:text-neutral-950"
                 >
                   <Ruler className="w-3.5 h-3.5 stroke-[1.5]" aria-hidden="true" />
@@ -237,22 +239,6 @@ export function ProductDetailModal({
                 <p role="alert" className="mt-2 text-xs text-red-700 font-medium">
                   {sizeError}
                 </p>
-              )}
-
-              {showSizeGuide && (
-                <div className="mt-4 p-4 border border-neutral-200 bg-neutral-50 text-xs text-neutral-700">
-                  <p className="font-medium text-neutral-950 mb-2">Garment Measurements (cm)</p>
-                  <div className="grid grid-cols-4 gap-y-1.5 tabular-nums">
-                    <span className="text-neutral-500">Size</span>
-                    <span className="text-neutral-500">Chest</span>
-                    <span className="text-neutral-500">Waist</span>
-                    <span className="text-neutral-500">Hip</span>
-                    <span>XS</span><span>82</span><span>64</span><span>90</span>
-                    <span>S</span><span>86</span><span>68</span><span>94</span>
-                    <span>M</span><span>90</span><span>72</span><span>98</span>
-                    <span>L</span><span>96</span><span>78</span><span>104</span>
-                  </div>
-                </div>
               )}
             </div>
 
@@ -347,6 +333,17 @@ export function ProductDetailModal({
           </p>
         </div>
       </div>
+
+      <SizeGuideModal
+        isOpen={showSizeGuide}
+        product={product}
+        selectedSize={selectedSize}
+        onSelectSize={(sizeLabel) => {
+          setSelectedSize(sizeLabel);
+          setSizeError('');
+        }}
+        onClose={() => setShowSizeGuide(false)}
+      />
     </div>
   );
 }
